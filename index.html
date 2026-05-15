@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨境爆款周刊 - 每周隐藏机会</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f5f7fa; color: #333; }
+        .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 40px 20px; text-align: center; }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 1.1em; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .week-selector { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; flex-wrap: wrap; }
+        .week-btn { padding: 10px 25px; border: 2px solid #2a5298; background: white; color: #2a5298; border-radius: 30px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+        .week-btn.active, .week-btn:hover { background: #2a5298; color: white; }
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        .card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer; }
+        .card:hover { transform: translateY(-5px); }
+        .card-img { width: 100%; height: 180px; object-fit: cover; background: #e0e6ed; }
+        .card-content { padding: 20px; }
+        .card-category { color: #2a5298; font-weight: bold; font-size: 0.9em; margin-bottom: 8px; }
+        .card-title { font-size: 1.2em; font-weight: bold; margin-bottom: 10px; }
+        .card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag { background: #eef2ff; color: #2a5298; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 20px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto; padding: 30px; }
+        .modal-img { width: 100%; border-radius: 12px; margin-bottom: 20px; }
+        .modal h2 { font-size: 1.6em; margin-bottom: 15px; }
+        .modal .analysis { line-height: 1.8; color: #555; white-space: pre-wrap; }
+        .close-btn { float: right; background: none; border: none; font-size: 1.8em; cursor: pointer; color: #888; }
+        @media (max-width: 600px) { .header h1 { font-size: 1.6em; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📈 跨境爆款周刊</h1>
+        <p>AI 每周为你挖掘隐藏的品类机会</p>
+    </div>
+    <div class="container">
+        <div class="week-selector" id="weekButtons"></div>
+        <div class="category-grid" id="categoryGrid"></div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <img id="modalImg" class="modal-img" src="" alt="">
+            <h2 id="modalTitle"></h2>
+            <p id="modalCategory" style="color:#2a5298; font-weight:bold; margin-bottom:15px;"></p>
+            <div class="analysis" id="modalAnalysis"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据部分 ====================
+        // 这里就是你的“数据库”，每一期是一个对象，里面包含多个品类机会
+        const weeklyData = {
+            "2026-05-15": {
+                label: "本周最新 (5.15)",
+                items: [
+                    {
+                        id: 1,
+                        category: "厨房收纳",
+                        title: "可折叠硅胶杯垫",
+                        tags: ["飙升300%", "防烫便携"],
+                        image: "https://placehold.co/600x400/e2e8f0/475569?text=硅胶杯垫",
+                        analysis: "【爆款逻辑】本周厨房收纳品类中，可折叠杯垫销量周环比增长320%。核心卖点是'挂孔设计+食品级硅胶'，解决了传统杯垫不易收纳的痛点。\n【机会点】目前Top10产品中仅2款具备折叠功能，且评分均在4.3星以下，差评集中在'过薄'和'异味'。建议主打'4mm加厚'和'无味环保'。\n【图片建议】场景图Prompt: A set of colorful foldable silicone cup coasters hanging on a modern kitchen rail, bright natural light, clean and minimal style."
+                    },
+                    {
+                        id: 2,
+                        category: "宠物用品",
+                        title: "互动式漏食球",
+                        tags: ["复购率高", "减压益智"],
+                        image: "https://placehold.co/600x400/e2e8f0/475569?text=漏食球",
+                        analysis: "【爆款逻辑】宠物互动玩具近7天搜索量上涨45%，其中'可调节难度漏食球'最突出。用户反馈愿意为'静音'和'易清洗'支付溢价。\n【机会点】现有产品多为硬塑料，噪音大。可开发TPE软胶材质，结合'不倒翁'设计，差异化明显。"
+                    }
+                ]
+            },
+            "2026-05-08": {
+                label: "上周 (5.08)",
+                items: [
+                    {
+                        id: 3,
+                        category: "户外运动",
+                        title: "磁吸露营灯",
+                        tags: ["场景化需求", "应急必备"],
+                        image: "https://placehold.co/600x400/e2e8f0/475569?text=磁吸露营灯",
+                        analysis: "【爆款逻辑】露营灯品类中，带磁吸底座和充电宝功能的款式周销量增长210%。消费者看重'多场景使用'，如修车、夜钓。\n【机会点】可增加红光警示模式，并配防水收纳袋，主打'一灯五用'。"
+                    }
+                ]
+            }
+        };
+
+        // ==================== 页面逻辑 ====================
+        let currentWeek = Object.keys(weeklyData)[0]; // 默认最新一期
+
+        // 生成周选择按钮
+        function renderWeekButtons() {
+            const container = document.getElementById('weekButtons');
+            container.innerHTML = '';
+            Object.keys(weeklyData).forEach(week => {
+                const btn = document.createElement('button');
+                btn.className = 'week-btn' + (week === currentWeek ? ' active' : '');
+                btn.textContent = weeklyData[week].label;
+                btn.addEventListener('click', () => {
+                    currentWeek = week;
+                    renderAll();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // 生成品类卡片
+        function renderCards() {
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = '';
+            const items = weeklyData[currentWeek].items;
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img class="card-img" src="${item.image}" alt="${item.title}" onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=No+Image'">
+                    <div class="card-content">
+                        <div class="card-category">${item.category}</div>
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-tags">
+                            ${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(item));
+                grid.appendChild(card);
+            });
+        }
+
+        // 打开详情弹窗
+        function openModal(item) {
+            document.getElementById('modalImg').src = item.image;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalCategory').textContent = item.category;
+            document.getElementById('modalAnalysis').textContent = item.analysis;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function renderAll() {
+            renderWeekButtons();
+            renderCards();
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('detailModal')) closeModal();
+        });
+
+        // 初始化
+        renderAll();
+    </script>
+</body>
+</html>
